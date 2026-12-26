@@ -6,8 +6,8 @@
 
 Each node keeps a hash-chained log of events in a git repository. Every five seconds it
 signs a short summary of that log and sends it to its peers. A peer checks the signature
-and that the summary follows from the last one, and its trust in the node rises or falls
-with the answer. There is no certificate authority, no shared secret and no vote.
+and that the summary carries the next number in the sequence, and its trust in the node
+rises or falls with the answer. There is no certificate authority, no shared secret and no vote.
 
 So a copied key isn't enough. Whoever holds it can sign, but starts without the history
 the peers remember, and answers from a second address, and both show.
@@ -51,13 +51,14 @@ Four scenarios run against real nodes, with Docker, `jq` and `curl`:
 |---|---|
 | `test/scenario_happy.sh` | Three nodes start as strangers and come to trust each other. |
 | `test/scenario_drift.sh` | An event on one node's disk is altered. The node's own health check fails. |
-| `test/scenario_theft.sh` | One node's key is copied to another machine. The peers reject the copy. |
+| `test/scenario_theft.sh` | One node's key is copied to another machine. The peers notice and reject the copy. |
 | `test/scenario_join.sh` | A fourth node joins through one peer, finds the rest and earns trust. |
 
 `bash test/run_scenarios.sh` runs all four, and `go test ./...` the unit tests.
 
-The theft scenario copies the key alone. It says nothing about an attacker who also
-copies the log and takes the original node offline.
+The theft scenario copies the key alone. The peers can't tell which of the two is real, so
+they reject the original node along with the copy. The scenario says nothing about an
+attacker who also copies the log and takes the original node offline.
 
 ## Read further
 
